@@ -8,7 +8,7 @@ tags:
   - greenlake
   - com  
 mermaid: true
-last_modified_at: 2026-09-03
+last_modified_at: 2026-12-15
 collapsible: true
 collapsible_expanded: true
 ---
@@ -1329,14 +1329,11 @@ Details about the different modules to use in Make to interact with COM:
 
 # A production-ready reference implementation
 
-The Make scenario above is perfect for prototyping and no-code automation, but if you need to forward COM events into an enterprise tool — an **event/monitoring system** (HPE OpsRamp, OBM), an **ITSM/ticketing system** (ServiceNow), or a **SIEM** (Splunk) — in a robust, self-hosted way, I've put together an open-source set of reference implementations:
+The Make scenario above is perfect for prototyping and no-code automation. To deliver COM events, and HPE GreenLake platform events, to your enterprise tools in a robust, self-hosted way, I developed the open-source project **[HPE COM Event Integrations](https://github.com/jullienl/HPE-COM-Event-Integrations)**.
 
-  > **[HPE-COM-Event-Integrations](https://github.com/jullienl/HPE-COM-Event-Integrations)** — reference receivers that take COM webhook events and forward them to OBM, ServiceNow, Splunk, or any generic webhook target.
+It implements, in real code, everything this article describes — the [verification handshake](#secure-handshake-mechanism), [shared-secret validation](#securing-webhook-events-with-a-shared-secret), and the [raise/clear ticketing pattern](#pairing-raise-and-clear-webhooks-for-ticketing-systems) — plus durable delivery, de-duplication, delivery to several targets at once with 18 target adapters, an outbound-only deployment option, and optional AI-assisted investigation of COM incidents.
 
-It implements, in real code, everything this article describes — the [verification handshake](#secure-handshake-mechanism), [shared-secret validation](#securing-webhook-events-with-a-shared-secret), and the [raise/clear ticketing pattern](#pairing-raise-and-clear-webhooks-for-ticketing-systems) — plus event normalisation, de-duplication, and retry, so you don't have to build those from scratch. It comes in two deployment shapes depending on your constraints:
-
-- **Cloud relay + on-prem shim** — a managed public receiver (Azure Container Apps / AWS App Runner) enqueues events, and an outbound-only shim running next to your target drains the queue. No inbound ports on-prem.
-- **Single on-prem box** — one container that receives, transforms, and forwards in a single process with a local disk spool for durability, for when no cloud service can be used.
+  > Read [HPE COM Event Integrations: From HPE GreenLake and COM Events to AI-Assisted Investigation]({{ site.baseurl }}/HPE-COM-Event-Integrations/) for an introduction to the project, its architecture and how to get started.
 
   > If you already run **HPE OpsRamp** or **ServiceNow**, note that both have a **native COM integration**, so you may not need a custom receiver at all — the repo's README explains when to use which.
 
