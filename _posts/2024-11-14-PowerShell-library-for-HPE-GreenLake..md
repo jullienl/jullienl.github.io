@@ -12,14 +12,16 @@ collapsible: true
 collapsible_expanded: true
 ---
 
-The HPECOMCmdlets PowerShell library for HPE Compute Ops Management provides a robust set of cmdlets designed to manage and automate your HPE GreenLake environment efficiently. By leveraging this library, users can seamlessly interact with HPE GreenLake and Compute Ops Management services directly from the PowerShell command line, integrating effortlessly into existing automation workflows.
+The HPECOMCmdlets PowerShell library for HPE [Compute Ops Management](#g-com) provides a robust set of [cmdlets](#g-cmdlet) designed to manage and automate your HPE GreenLake environment efficiently. By leveraging this library, users can seamlessly interact with HPE GreenLake and Compute Ops Management services directly from the PowerShell command line, integrating effortlessly into existing automation workflows.
 
-Since its first release, the library has grown considerably — adding SAML and OIDC single sign-on with multiple identity providers, password-based and passwordless authentication, organization and access management, approval policies, webhooks, Secure Gateway discovery, OneView/OVE appliance management, and much more. It is actively maintained, with new capabilities added as HPE releases them. See the [releases page](https://github.com/jullienl/HPE-COM-PowerShell-Library/releases) for the full history of what's new in each version.
+> 💡 New to some of the terms used in this post? Underlined terms show a short definition when you point to them, and all of them are listed in the [Glossary](#glossary) at the end of this post.
+
+Since its first release, the library has grown considerably — adding [SAML](#g-saml) and [OIDC](#g-oidc) [single sign-on](#g-sso) with multiple [identity providers](#g-identity-provider), password-based and [passwordless](#g-passwordless) authentication, [organization](#g-organization) and access management, [approval policies](#g-approval-policy), [webhooks](#g-webhook), [Secure Gateway](#g-secure-gateway) discovery, OneView/OVE appliance management, and much more. It is actively maintained, with new capabilities added as HPE releases them. See the [releases page](https://github.com/jullienl/HPE-COM-PowerShell-Library/releases) for the full history of what's new in each version.
 
 
-This module is available in the [PowerShell Gallery](https://www.powershellgallery.com/packages/HPECOMCmdlets) under the name `HPECOMCmdlets`, following the naming convention used by most HPE modules.
+This [module](#g-module) is available in the [PowerShell Gallery](https://www.powershellgallery.com/packages/HPECOMCmdlets) under the name `HPECOMCmdlets`, following the naming convention used by most HPE modules.
 
-> The PowerShell Gallery is a repository for sharing and distributing PowerShell modules and scripts. It's a community-driven platform that provides access to various PowerShell resources, enabling you to easily discover, install, and publish your own PowerShell content. The PowerShell Gallery can be accessed through the PowerShellGet module (includes **Install-Module**, **Find-Module**, etc.), which comes pre-installed with Windows PowerShell 5.0 and above.
+> The [PowerShell Gallery](#g-powershell-gallery) is a repository for sharing and distributing PowerShell modules and scripts. It's a community-driven platform that provides access to various PowerShell resources, enabling you to easily discover, install, and publish your own PowerShell content. The PowerShell Gallery can be accessed through the PowerShellGet module (includes **Install-Module**, **Find-Module**, etc.), which comes pre-installed with Windows PowerShell 5.0 and above.
 
 The source code is developed in the [HPE-COM-PowerShell-Library](https://github.com/jullienl/HPE-COM-PowerShell-Library) repository on my GitHub account, where you can also track [releases](https://github.com/jullienl/HPE-COM-PowerShell-Library/releases), report and view [issues](https://github.com/jullienl/HPE-COM-PowerShell-Library/issues), and participate in [discussions](https://github.com/jullienl/HPE-COM-PowerShell-Library/discussions).
 
@@ -32,12 +34,12 @@ The source code is developed in the [HPE-COM-PowerShell-Library](https://github.
 
 # Key Features
 
-The library covers the HPE GreenLake platform and every Compute Ops Management instance in your workspace:
+The library covers the HPE GreenLake platform and every Compute Ops Management instance in your [workspace](#g-workspace):
 
-- **Authentication and sessions**: Connect with SAML 2.0 or OIDC single sign-on (Okta, Microsoft Entra ID, PingIdentity), passwordless or password-based, or with an HPE Account with or without MFA. One session covers every COM region, and sessions can be saved and restored for multi-workspace automation.
+- **Authentication and [sessions](#g-session)**: Connect with SAML 2.0 or OIDC single sign-on (Okta, Microsoft Entra ID, PingIdentity), passwordless or password-based, or with an HPE Account with or without [MFA](#g-mfa). One session covers every COM [region](#g-region), and sessions can be saved and restored for multi-workspace automation.
 - **Workspace, identity and access**: Create and manage workspaces, organizations and tenant workspaces; claim domains and configure SSO connections and authentication policies; invite users and manage user groups, roles, custom roles, and scope-based access control (SBAC).
-- **Services, subscriptions and devices**: Provision Compute Ops Management, manage subscriptions and auto-subscription policies, add devices individually or in bulk from CSV files, set locations and tags, and remove (unclaim) devices.
-- **Server onboarding and configuration**: Connect iLOs to COM directly, through a web proxy, or through a Secure Gateway (with automatic discovery). Create BIOS, storage, OS, firmware and iLO settings, and apply them to server groups.
+- **Services, [subscriptions](#g-subscription) and devices**: Provision Compute Ops Management, manage subscriptions and auto-subscription policies, add devices individually or in bulk from CSV files, set locations and tags, and remove (unclaim) devices.
+- **Server onboarding and configuration**: Connect [iLOs](#g-ilo) to COM directly, through a web proxy, or through a Secure Gateway (with automatic discovery). Create BIOS, storage, OS, firmware and iLO settings, and apply them to server groups.
 - **Operations, compliance and insights**: Schedule firmware updates and other jobs, require approval for sensitive operations, check firmware, iLO settings and external storage compliance, review the firmware analysis report with the security bulletins and advisories an update resolves, detect and accept hardware changes with hardware verification, collect inventory, health, warranty and logs, and review utilization and sustainability insights.
 - **Notifications, integration and appliances**: Enable email notifications, deliver platform events to external endpoints with webhooks, integrate with ServiceNow, and manage HPE OneView, OVE and Secure Gateway appliances.
 
@@ -213,11 +215,11 @@ To connect using single or multi-factor authentication, follow these steps:
          
 ## Using Single Sign-On (SAML or OIDC) with Okta, Microsoft Entra ID, or PingIdentity
 
-The library supports single sign-on with three identity providers: **Okta** (Okta Identity Engine — OIE only; Classic is not supported), **Microsoft Entra ID** (commercial cloud), and **PingIdentity** (PingOne SSO environment). Both federation protocols offered by HPE GreenLake are supported: **SAML 2.0** and, since v1.0.27, **OpenID Connect (OIDC)**. The protocol configured for your workspace is detected automatically, so the same commands work for both.
+The library supports [single sign-on](#g-sso) with three [identity providers](#g-identity-provider): **Okta** (Okta Identity Engine — OIE only; Classic is not supported), **Microsoft Entra ID** (commercial cloud), and **PingIdentity** (PingOne SSO environment). Both federation protocols offered by HPE GreenLake are supported: **[SAML](#g-saml) 2.0** and, since v1.0.27, **OpenID Connect ([OIDC](#g-oidc))**. The protocol configured for your workspace is detected automatically, so the same commands work for both.
 
 Two sign-in modes are available depending on how your IdP account is configured:
 
-- **Passwordless SSO** (`-PasswordlessSSOEmail`): no password is entered — you approve a push notification or enter a TOTP code.
+- **[Passwordless](#g-passwordless) SSO** (`-PasswordlessSSOEmail`): no password is entered — you approve a push notification or enter a [TOTP](#g-totp) code.
 - **Password-based SSO** (`-Credential`, v1.0.26+): you enter your federated password, and a second factor (push or TOTP) fires automatically if your IdP policy requires it. Because no interactive approval is needed when only a password is required, this mode — combined with a securely stored credential — enables truly unattended SSO automation.
 
 In both modes, federation is detected automatically from your email domain — no additional parameters are required.
@@ -308,7 +310,7 @@ Upon successful connection, the `Connect-HPEGL` cmdlet returns:
 [![]( {{ site.baseurl }}/assets/images/HPECOMCmdlets/HPECOMCmdlets-5.png)]( {{ site.baseurl }}/assets/images/HPECOMCmdlets/HPECOMCmdlets-5.png){:class="img-800"}{: data-lightbox="gallery"}{: .bordered-image-thin} 
 
 - A persistent session that is used for all subsequent cmdlet requests within the module.
-- Temporary API client credentials for both HPE GreenLake and any Compute Ops Management service instances provisioned in the workspace.
+- Temporary [API client](#g-api-client) credentials for both HPE GreenLake and any Compute Ops Management service instances provisioned in the workspace.
 - A global session object stored in the `$HPEGreenLakeSession` variable, which contains session details, API client credentials, access tokens, and other relevant information for interacting with HPE GreenLake and Compute Ops Management APIs.
 
 
@@ -498,7 +500,7 @@ With HPE GreenLake:
 
 With HPE Compute Ops Management:
 
-- Onboarding servers at scale by generating activation keys and connecting iLOs to COM
+- Onboarding servers at scale by generating [activation keys](#g-activation-key) and connecting iLOs to COM
 - Assigning device locations, tags, and service delivery contacts
 - Creating BIOS, internal storage, firmware baseline, and iLO settings
 - Building server groups with auto-apply policies and adding servers to them
@@ -647,6 +649,36 @@ HPECOMCmdlets is a **community-supported library** that I maintain as an HPE emp
 
 Please note that the HPE GreenLake APIs are subject to change. Such changes can impact the functionality of this library. We recommend keeping the library updated to the latest version to ensure compatibility with the latest API changes.
 
+
+# Glossary
+
+| Term | Meaning |
+|---|---|
+| <span id="g-activation-key"></span>**Activation key** | A key generated in COM that an iLO uses to onboard its server: the server is added to the workspace, assigned to COM and given a subscription in one step. |
+| <span id="g-api-client"></span>**API client** | A client ID and secret used to get access tokens for the HPE GreenLake and COM APIs. The library creates temporary ones when you connect and removes them when you disconnect. |
+| <span id="g-approval-policy"></span>**Approval policy** | A COM rule that requires another user to approve sensitive operations, such as firmware updates, before they run. |
+| <span id="g-cmdlet"></span>**Cmdlet** | A PowerShell command, named with a verb and a noun such as `Get-HPECOMServer`. HPECOMCmdlets is a module of cmdlets for HPE GreenLake and COM. |
+| <span id="g-com"></span>**COM** | HPE Compute Ops Management. The HPE GreenLake cloud service that manages HPE servers: onboarding, configuration, firmware, health and inventory. |
+| <span id="g-identity-provider"></span>**Identity provider** | The service, such as Okta, Microsoft Entra ID or PingIdentity, that authenticates users for SSO and tells HPE GreenLake who they are. Also called IdP. |
+| <span id="g-ilo"></span>**iLO** | HPE Integrated Lights-Out. The management processor of HPE ProLiant servers. It connects the server to COM and lets you manage it remotely. |
+| <span id="g-mfa"></span>**MFA** | Multi-factor authentication. A second proof of identity, such as a push notification or a one-time code, in addition to the password. |
+| <span id="g-module"></span>**Module** | A package of PowerShell commands that you install, for example from the PowerShell Gallery, and load into a session. |
+| <span id="g-oidc"></span>**OIDC** | OpenID Connect. A modern SSO standard, based on OAuth 2.0, in which the identity provider sends the user's identity as a signed JSON token. |
+| <span id="g-organization"></span>**Organization** | In HPE GreenLake, a container above workspaces that centralizes users, groups and SSO settings for several workspaces. |
+| <span id="g-passwordless"></span>**Passwordless** | A sign-in that uses a push notification or a TOTP code instead of a password. The library needs one of these methods when it signs in through an identity provider. |
+| <span id="g-powershell-gallery"></span>**PowerShell Gallery** | The public online repository of PowerShell modules, where HPECOMCmdlets is published and installed from. |
+| <span id="g-region"></span>**Region** | The geographic area where a COM instance is hosted, such as `us-west` or `eu-central`. Commands that target COM take a region. |
+| <span id="g-saml"></span>**SAML** | Security Assertion Markup Language. An SSO standard in which the identity provider sends a signed XML message that confirms who the user is. |
+| <span id="g-secure-gateway"></span>**Secure Gateway** | An HPE appliance installed on premises that connects iLOs to COM when they have no direct internet access, and can discover them automatically. |
+| <span id="g-session"></span>**Session** | The connection to HPE GreenLake that `Connect-HPEGL` opens. The library stores it in `$HPEGreenLakeSession` and reuses it for every command until you disconnect. |
+| <span id="g-sso"></span>**SSO** | Single sign-on. Users sign in once with their company account, at their identity provider, and get access to HPE GreenLake without a separate password. |
+| <span id="g-subscription"></span>**Subscription** | The license that allows a device to be managed by a service such as COM. It is added to the workspace with a subscription key, then assigned to devices. |
+| <span id="g-totp"></span>**TOTP** | Time-based One-Time Password. A six-digit code, generated by an authenticator app, that changes every 30 seconds. |
+| <span id="g-webhook"></span>**Webhook** | An HTTPS request that a service sends automatically when something happens. COM can send webhooks to your own applications when events occur. |
+| <span id="g-workspace"></span>**Workspace** | The HPE GreenLake container for your devices, users, subscriptions and services. An organization can group several workspaces. |
+{: .col1-20}
+
+[↑ Back to Top](#)
 
 # Want more?
 
