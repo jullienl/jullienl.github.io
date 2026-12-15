@@ -14,7 +14,7 @@ collapsible_expanded: true
 ---
 
 
-In today's fast-paced digital landscape, operational efficiency isn't just nice to have; it's a cornerstone of success. But what if I told you there's a secret weapon that can turbocharge your operational processes? Enter webhooks—an incredibly powerful tool when integrated with HPE GreenLake for Compute Ops Management (COM).
+In today's fast-paced digital landscape, operational efficiency isn't just nice to have; it's a cornerstone of success. But what if I told you there's a secret weapon that can turbocharge your operational processes? Enter [webhooks](#g-webhook)—an incredibly powerful tool when integrated with HPE GreenLake for Compute Ops Management ([COM](#g-com)).
 
 Imagine having a high-powered alert system not just sounding alarms, but also triggering actions in real-time. That's exactly what webhooks do! They're like digital workhorses, tirelessly communicating between applications and kicking off automated workflows with precision.
 
@@ -34,7 +34,7 @@ This integration translates to fewer hours lost to manual monitoring and more ti
 
 Take a common webhook use case: If a server unexpectedly goes offline—whether due to manual intervention or an automated script—a webhook can react immediately by dispatching an email notification to the relevant personnel and concurrently logging an incident in a designated database. This proactive approach ensures that teams are promptly alerted, allowing for swift action and minimizing potential downtime or disruptions.
 
-In a webhook scenario, there is typically a source application (i.e., Compute Ops Management) that sends event notifications to a webhook endpoint (the destination URL) which is set up to receive and process these events.   
+In a webhook scenario, there is typically a source application (i.e., Compute Ops Management) that sends event notifications to a [webhook endpoint](#g-endpoint) (the destination URL) which is set up to receive and process these events.
  
 <div class="mermaid">
 graph LR;
@@ -107,16 +107,16 @@ For each resource, certain specific properties are capable of initiating the dis
 | `compute-ops/firmware-bundle` | [Get v1beta2 firmware bundle by id](https://developer.greenlake.hpe.com/docs/greenlake/services/compute-ops-mgmt/public/openapi/compute-ops-mgmt-latest/operation/get_v1beta2_firmware_bundle_by_id/) | `advistories`, `isActive` |
 
 
- > More information about these monitorable properties can be found in the related API documentation which is linked in this table.
+ > More information about these monitorable properties can be found in the related [API](#g-api) documentation which is linked in this table.
 
 [↑ Back to Top](#)
 
 
 # Filtering options
 
-When setting up webhooks in Compute Ops Management, it is mandatory to specify filters using the `eventFilter` property. These filters determine which event payloads the webhook will transmit to its designated endpoint. The webhook operates on an opt-in basis, meaning that only events that align with the criteria defined in the `eventFilter` are dispatched to the receiving URL.
+When setting up webhooks in Compute Ops Management, it is mandatory to specify [filters](#g-event-filter) using the `eventFilter` property. These filters determine which event payloads the webhook will transmit to its designated endpoint. The webhook operates on an opt-in basis, meaning that only events that align with the criteria defined in the `eventFilter` are dispatched to the receiving URL.
 
-The following example illustrates a typical `POST` request payload that includes five mandatory attributes required to define a webhook via the COM API:
+The following example illustrates a typical `POST` request [payload](#g-payload) that includes five mandatory attributes required to define a webhook via the COM API:
 ```json
 {
   "name": "Webhook for any server events whose health summary transitions out of an OK state",
@@ -205,7 +205,7 @@ Suppose a group named "Group1" is created at the initial stage (referred to as e
 
 ## OData style filters
 
-Filters use OData style filters as described in the [HPE GreenLake specification](https://developer.greenlake.hpe.com/docs/greenlake/services/compute-ops-mgmt/public/guide/#filtering). 
+Filters use [OData](#g-odata) style filters as described in the [HPE GreenLake specification](https://developer.greenlake.hpe.com/docs/greenlake/services/compute-ops-mgmt/public/guide/#filtering).
 
 The general syntax for an OData filter looks like `property op value` with:
 - `property` refers to the field or property to filter on in the entity.
@@ -220,7 +220,7 @@ Logical Operators can also be used to combine conditions using `and`, `or`, and 
 Filtering with OData allows for both simple and complex querying possibilities, here are some examples:
 
 
-- **To receive webhooks for all servers that transition to an unhealthy status** (raise):
+- **To receive webhooks for all servers that transition to an unhealthy status** ([raise](#g-raise-clear)):
 
   ```txt
   type eq 'compute-ops/server' and old/hardware/health/summary eq 'OK' and changed/hardware/health/summary eq True
@@ -325,7 +325,7 @@ Filtering with OData allows for both simple and complex querying possibilities, 
 
 ## Pairing raise and clear webhooks for ticketing systems
 
-When you integrate COM webhooks with a ticketing or event-management system (ServiceNow, Jira, PagerDuty, an ITSM tool, etc.), you rarely want to be notified of a problem only. You also want the case that was opened for that problem to be **closed automatically** once the condition clears, so that operators are not left manually reconciling stale tickets.
+When you integrate COM webhooks with a ticketing or event-management system (ServiceNow, Jira, PagerDuty, an [ITSM](#g-itsm) tool, etc.), you rarely want to be notified of a problem only. You also want the case that was opened for that problem to be **closed automatically** once the condition clears, so that operators are not left manually reconciling stale tickets.
 
 This is where a key characteristic of COM webhooks matters: a webhook is **opt-in and single-directional**. Its `eventFilter` describes **one** transition, and COM only sends the events that match it. A single filter such as `old/hardware/health/summary eq 'OK' and changed/hardware/health/summary eq True` captures the moment a server *leaves* the healthy state, but it will **never** fire when the server recovers. There is no "both directions" operator.
 
@@ -359,14 +359,14 @@ A few practical points when implementing this pattern:
 - **Correlate the two events.** Your receiver needs to match the clear against the ticket opened by the raise. Use a stable identifier from the payload (for example the server's `id`/serial, and ideally the affected component) as the ticket's correlation/deduplication key, so the clear closes the *right* ticket.
 - **The same idea applies to any monitorable transition**, not just health. You can pair power state (`powerState` `ON`↔`OFF`), connectivity (`state/connected` `True`↔`False`), or group compliance (`groupComplianceStatus` `Compliant`↔not compliant) the same way — one webhook per direction.
 - **Alerts are a different model.** The `compute-ops/alert` resource only emits `Created` and `Deleted` events (no property transitions). If you prefer to drive tickets from alerts rather than from health transitions, map `operation eq 'Created'` to *open* and `operation eq 'Deleted'` to *close* instead.
-- **Both webhooks share the destination, but are independent objects** — each has its own `id`, its own handshake, and its own status in COM. Enable, disable, or rotate the [shared secret](#securing-webhook-events-with-a-shared-secret) on each one individually.
+- **Both webhooks share the destination, but are independent objects** — each has its own `id`, its own [handshake](#g-handshake), and its own status in COM. Enable, disable, or rotate the [shared secret](#securing-webhook-events-with-a-shared-secret) on each one individually.
 
 [↑ Back to Top](#)
 
 
 # Secure handshake mechanism
 
-Compute Ops Management uses webhook verification through challenges in headers. This is a common security measure used by providers to verify the receiver's endpoint authenticity before starting to send webhook data. 
+Compute Ops Management uses webhook verification through challenges in [headers](#g-header). This is a common security measure used by providers to verify the receiver's endpoint authenticity before starting to send webhook data.
 
 Here's an overview of typical API request interactions that take place between Compute Ops Management and a webhook endpoint when a user initiates webhook creation:
 <br>
@@ -540,7 +540,7 @@ The handshake mechanism described above validates your endpoint to COM, but it d
 
 By design, a webhook destination must be publicly reachable so that COM can post events to it. Unfortunately, "publicly reachable" also means that anyone on the internet who discovers your destination URL can send `POST` requests to it. Without an additional check, a malicious caller could inject **forged events** into your pipeline, resulting in bogus notifications, false tickets, or even a denial-of-service flood.
 
-This is where the `headers` property of the webhook definition becomes useful. So far in this article the `headers` field has been left empty (`{}`), but it is designed precisely for this purpose: **any key/value pair you define there, COM attaches to every webhook request it sends** to your destination. By placing a secret token in this field, you create a **shared secret** that only COM and your receiver know.
+This is where the `headers` property of the webhook definition becomes useful. So far in this article the `headers` field has been left empty (`{}`), but it is designed precisely for this purpose: **any key/value pair you define there, COM attaches to every webhook request it sends** to your destination. By placing a secret token in this field, you create a **[shared secret](#g-shared-secret)** that only COM and your receiver know.
 
 
 ## Defining the shared secret at webhook creation
@@ -637,7 +637,7 @@ And more - there are numerous potential applications!
 
 ## A step-by-step workflow creation guide with Make
 
-To illustrate this, let's explore how to create a typical workflow using Make (formerly known as Integromat). 
+To illustrate this, let's explore how to create a typical workflow using [Make](#g-make) (formerly known as Integromat).
 
 Make is a powerful no-code/low-code automation tool that greatly enhances Compute Ops Management's webhook capabilities to streamline and automate workflows without requiring extensive coding knowledge. With its intuitive visual interface, complex integrations between various online services become much simpler, significantly reducing the time spent on manual tasks.
 
@@ -651,7 +651,7 @@ The multifaceted automated workflow must handle the initial validation challenge
 - Post an update to a specified Slack channel, detailing the shutdown server.
 - Create a new record in a Notion database, cataloguing particulars of the affected server.
 
-The following steps describe how to implement this scenario in Make:
+The following steps describe how to implement this [scenario](#g-scenario) in Make:
 
   1. [Setup your Make account](#1-setup-your-make-account)
   2. [Create a new scenario](#2-create-a-new-scenario)
@@ -1244,7 +1244,7 @@ The following steps describe how to implement this scenario in Make:
                 }
             ```
 
-            Replace `https://your.make.endpoint.url/webhook` with your actual Make endpoint URL and adjust the JSON payload as required for your scenario. A webhook test example can be found on [my Postman collection](https://www.postman.com/jullienl/workspace/lionel-jullien-s-public-workspace/request/991177-dac32650-76cb-49de-9f4f-8a3be34cde2b?tab=body).
+            Replace `https://your.make.endpoint.url/webhook` with your actual Make endpoint URL and adjust the [JSON](#g-json) payload as required for your scenario. A webhook test example can be found on [my Postman collection](https://www.postman.com/jullienl/workspace/lionel-jullien-s-public-workspace/request/991177-dac32650-76cb-49de-9f4f-8a3be34cde2b?tab=body).
             
             > The advantage of this method is that you can easily send numerous webhook tests without relying on COM. This significantly streamlines the troubleshooting process and is particularly useful for populating the module variable mappings of your scenario. However, it's critical to understand that this approach will not test or validate your webhook configurations and filter operations within COM.
 
@@ -1275,7 +1275,7 @@ The following steps describe how to implement this scenario in Make:
 
 In this Make scenario with COM, you've learned how to create actions using public resources, such as Slack, Email, Notion. But what happens when someone wants to interact with local files, databases, and services?
 
-Good news, Make offers an On-premise agent designed to bridge the gap between Make's cloud-based integration platform and an organization's private, on-premises resources. This software component enables users to securely automate workflows that require local network access. For instance, if you want to create an action on iLOs, such as restarting a server that was accidentally shutdown, the On-premise agent makes this possible by allowing your Make scenarios to communicate with and control local systems.
+Good news, Make offers an [On-premise agent](#g-make-agent) designed to bridge the gap between Make's cloud-based integration platform and an organization's private, on-premises resources. This software component enables users to securely automate workflows that require local network access. For instance, if you want to create an action on iLOs, such as restarting a server that was accidentally shutdown, the On-premise agent makes this possible by allowing your Make scenarios to communicate with and control local systems.
 
 To learn more, see [Using the On-premise agent](https://www.make.com/en/help/connections/using-an-on-premise-agent).
 
@@ -1349,3 +1349,29 @@ To wrap things up, I'm genuinely excited about the opportunities here! The combi
 
 
 [↑ Back to Top](#)
+
+# Glossary
+
+| Term | Meaning |
+|---|---|
+| <span id="g-api"></span>**API** | Application Programming Interface. In this post, the COM REST API, which you call to create, list and update webhooks. |
+| <span id="g-com"></span>**COM** | HPE Compute Ops Management. The HPE GreenLake cloud service that manages HPE servers and sends the webhook events described in this post. |
+| <span id="g-event-filter"></span>**Event filter** | The webhook setting that selects which events COM sends, for example only servers whose health becomes critical. It uses an OData-style syntax. |
+| <span id="g-handshake"></span>**Handshake** | The verification that COM runs when you create a webhook: it sends a challenge to your endpoint, and the webhook becomes active only if the endpoint returns the expected answer. |
+| <span id="g-header"></span>**Header** | Extra fields of an HTTP request, outside the body. COM can add custom headers, such as the shared secret, to every webhook request. |
+| <span id="g-itsm"></span>**ITSM** | IT Service Management. The processes and tools, such as ServiceNow or Jira, that teams use to track incidents as tickets. |
+| <span id="g-json"></span>**JSON** | JavaScript Object Notation. The text format used by the COM API and by webhook payloads. |
+| <span id="g-make"></span>**Make** | A no-code automation platform, formerly Integromat. You build scenarios that receive the COM webhooks and trigger actions in other applications. |
+| <span id="g-make-agent"></span>**Make On-premise agent** | A Make component installed in your own network so that Make scenarios can reach applications that are not exposed to the internet. |
+| <span id="g-odata"></span>**OData** | Open Data Protocol. A standard query syntax, such as `eq` or `and`, that COM uses for webhook event filters. |
+| <span id="g-payload"></span>**Payload** | The body of an HTTP request, in JSON. A COM webhook payload contains the resource that changed, such as a server, and what changed. |
+| <span id="g-raise-clear"></span>**Raise / Clear** | A pair of webhooks for the same condition: the raise webhook reports the problem, and the clear webhook reports its recovery, so a ticket can be opened and closed automatically. |
+| <span id="g-scenario"></span>**Scenario** | In Make, an automated workflow made of modules, such as a webhook trigger followed by Slack or Notion actions. |
+| <span id="g-shared-secret"></span>**Shared secret** | A value known only by COM and your receiver. COM sends it in a header with every event, so the receiver can reject requests that do not come from your webhook. |
+| <span id="g-webhook"></span>**Webhook** | An HTTPS request that a service sends automatically when something happens. COM sends a webhook to your endpoint each time an event matches your filter. |
+| <span id="g-endpoint"></span>**Webhook endpoint** | The public HTTPS URL, also called the destination, where COM sends the webhook requests. It is served by your receiver, such as a Make scenario or your own application. |
+{: .col1-25}
+
+[↑ Back to Top](#)
+
+> 💡 New to some of the terms used in this post? Underlined terms show a short definition when you point to them, and all of them are listed in the [Glossary](#glossary) at the end of this post.
