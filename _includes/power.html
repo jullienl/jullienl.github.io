@@ -1,0 +1,33 @@
+{%- comment -%}
+  Power action tracker for lab guides where the reader powers a server off and on several times.
+  Usage:
+    {% include power.html step=3 %}
+  Parameters:
+    step   Number of the current power action, starting at 1.
+    steps  Optional. Comma-separated sequence of actions, such as "OFF,ON,OFF". Defaults to `power_steps` in the page front matter.
+  The output is a single line, so the include can be indented inside a numbered step.
+{%- endcomment -%}
+{%- assign power_list = include.steps | default: page.power_steps | split: "," -%}
+{%- assign power_now = include.step | plus: 0 -%}
+{%- assign power_index = power_now | minus: 1 -%}
+{%- assign power_action = power_list[power_index] | strip -%}
+{%- if power_action == "ON" -%}{%- assign power_before = "OFF" -%}{%- else -%}{%- assign power_before = "ON" -%}{%- endif -%}
+{%- capture power_html -%}
+<div class="power-strip" role="note" aria-label="Power action {{ power_now }} of {{ power_list.size }}">
+  <span class="power-label">⚡ Power action {{ power_now }} of {{ power_list.size }}</span>
+  <ol class="power-path">
+  {%- for p in power_list -%}
+    {%- assign a = p | strip -%}
+    {%- if forloop.index < power_now -%}
+    <li class="done" title="Done">✓ {{ a }}</li>
+    {%- elsif forloop.index == power_now -%}
+    <li class="now {{ a | downcase }}" aria-current="step">{{ forloop.index }}. {{ a }}</li>
+    {%- else -%}
+    <li class="todo">{{ forloop.index }}. {{ a }}</li>
+    {%- endif -%}
+  {%- endfor -%}
+  </ol>
+  <span class="power-state">Your server is <strong>{{ power_before }}</strong> now, and <strong>{{ power_action }}</strong> after this step.</span>
+</div>
+{%- endcapture -%}
+{{ power_html | strip_newlines }}

@@ -57,6 +57,7 @@ layout: default
   </div>
 
   <script src="{{ '/assets/js/step-time.js' | relative_url }}" defer></script>
+  <script src="{{ '/assets/js/glossary-tooltip.js' | relative_url }}" defer></script>
   {% if page.collapsible %}<script id="collapsible-sections-script" src="{{ '/assets/js/collapsible-sections.js' | relative_url }}" data-expanded="{{ page.collapsible_expanded | default: false }}" defer></script>{% endif %}
   {% if site.giscus_repo != blank? and page.hide_comments != true %}
     <script src="https://giscus.app/client.js"

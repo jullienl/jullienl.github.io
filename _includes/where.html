@@ -1,0 +1,26 @@
+{%- comment -%}
+  "You are here" breadcrumb strip for lab guides.
+  Usage:
+    {% include where.html at="Shim,Mattermost" work="the **Shim** tab" %}
+  Parameters:
+    path  Comma-separated steps of the pipeline. Defaults to `where_path` in the page front matter.
+    at    Comma-separated steps to highlight. They must match names in `path`.
+    work  Optional. Where the reader works in this section. Markdown is allowed.
+{%- endcomment -%}
+{%- assign where_steps = include.path | default: page.where_path | split: "," -%}
+{%- assign where_at = include.at | split: "," -%}
+<div class="where-strip" role="note" aria-label="You are here">
+  <span class="where-label">📍 You are here</span>
+  <ol class="where-path">
+  {%- for step in where_steps -%}
+    {%- assign s = step | strip -%}
+    {%- assign here = false -%}
+    {%- for a in where_at -%}{%- assign aa = a | strip -%}{%- if aa == s -%}{%- assign here = true -%}{%- endif -%}{%- endfor -%}
+    {%- unless forloop.first -%}<li class="where-sep" aria-hidden="true">›</li>{%- endunless -%}
+    <li{% if here %} class="here" aria-current="step"{% endif %}>{{ s }}</li>
+  {%- endfor -%}
+  </ol>
+  {%- if include.work %}
+  <span class="where-work">🖥️ You work in: {{ include.work | markdownify | remove: "<p>" | remove: "</p>" | strip }}</span>
+  {%- endif %}
+</div>

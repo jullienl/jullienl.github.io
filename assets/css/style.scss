@@ -1798,6 +1798,202 @@ body .highlight .err {
   color: #fff !important;
 }
 
+/* Glossary terms: definition popup (assets/js/glossary-tooltip.js) */
+.glossary-term {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+.glossary-tip {
+  position: absolute;
+  z-index: 1000;
+  max-width: 360px;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-top: 3px solid var(--minima-link-base-color);
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #1f2328;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+
+.glossary-tip-term {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--minima-link-base-color);
+}
+
+.glossary-tip code {
+  font-size: 0.8rem;
+}
+
+[data-theme="dark"] .glossary-tip {
+  background-color: #161b22;
+  border-color: #30363d;
+  border-top-color: var(--minima-link-base-color);
+  color: #e6edf3;
+}
+
+/* "You are here" breadcrumb strip (_includes/where.html) */
+.where-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0 0 1.2em;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-left: 4px solid var(--minima-link-base-color);
+  border-radius: 6px;
+  font-size: 0.875rem;
+}
+
+.where-label {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.where-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.where-path li {
+  margin: 0;
+  padding: 2px 9px;
+  border-radius: 999px;
+  color: #8b949e;
+  white-space: nowrap;
+}
+
+.where-path li.where-sep {
+  padding: 0 2px;
+}
+
+.where-path li.here {
+  background-color: var(--minima-link-base-color);
+  color: #fff;
+  font-weight: 600;
+}
+
+.where-work {
+  flex-basis: 100%;
+}
+
+[data-theme="dark"] .where-strip {
+  border-color: #30363d;
+  border-left-color: var(--minima-link-base-color);
+}
+
+.diagram-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 20px;
+  margin-top: -0.4em;
+  font-size: 0.85rem;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Same styles as the Mermaid classDef new / inplace / later */
+.legend-swatch {
+  display: inline-block;
+  width: 26px;
+  height: 16px;
+  border-radius: 2px;
+  box-sizing: border-box;
+}
+
+.legend-swatch.new {
+  background-color: #03a883;
+  border: 1px solid #03a883;
+}
+
+.legend-swatch.inplace {
+  border: 2px solid #03a883;
+}
+
+.legend-swatch.later {
+  border: 2px dashed #8b949e;
+}
+
+/* Power action tracker (_includes/power.html) */
+.power-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0 0 1em;
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-left: 4px solid #f0a500;
+  border-radius: 6px;
+  font-size: 0.875rem;
+}
+
+.power-label {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.power-path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.power-path li {
+  margin: 0;
+  padding: 1px 8px;
+  border: 1px solid #8b949e;
+  border-radius: 999px;
+  color: #8b949e;
+  white-space: nowrap;
+}
+
+.power-path li.done {
+  border-style: dashed;
+}
+
+.power-path li.now {
+  font-weight: 700;
+  color: #fff;
+}
+
+.power-path li.now.off {
+  background-color: #d1453b;
+  border-color: #d1453b;
+}
+
+.power-path li.now.on {
+  background-color: #03a883;
+  border-color: #03a883;
+}
+
+.power-state {
+  flex-basis: 100%;
+}
+
+[data-theme="dark"] .power-strip {
+  border-color: #30363d;
+  border-left-color: #f0a500;
+}
+
 [data-theme="dark"] .post-translate-menu {
   background-color: #161b22 !important;
   border-color: #30363d !important;
