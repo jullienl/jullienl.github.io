@@ -21,11 +21,13 @@ maxheader: 3
 
 > Configuration steps verified with Okta, Microsoft Entra ID, and PingOne as of November 2026.
 
-In my [SAML SSO guide]({{ site.baseurl }}/Configuring-SAML-SSO-with-HPE-GreenLake-and-Passwordless-Authentication-for-HPECOMCmdlets/), I walked through federating HPE GreenLake with the three most popular enterprise identity providers using SAML 2.0. HPE GreenLake also supports **OpenID Connect (OIDC)**, and since version [1.0.27](https://github.com/jullienl/HPE-COM-PowerShell-Library/releases/tag/v1.0.27), the [HPECOMCmdlets](https://github.com/jullienl/HPE-COM-PowerShell-Library) PowerShell module signs in to OIDC-federated workspaces exactly like SAML ones. This post shows how to configure an OIDC SSO connection with Microsoft Entra ID, Okta, and Ping Identity.
+In my [SAML SSO guide]({{ site.baseurl }}/Configuring-SAML-SSO-with-HPE-GreenLake-and-Passwordless-Authentication-for-HPECOMCmdlets/), I walked through federating HPE GreenLake with the three most popular enterprise [identity providers](#g-idp) using [SAML](#g-saml) 2.0. HPE GreenLake also supports **[OpenID Connect](#g-oidc) (OIDC)**, and since version [1.0.27](https://github.com/jullienl/HPE-COM-PowerShell-Library/releases/tag/v1.0.27), the [HPECOMCmdlets](https://github.com/jullienl/HPE-COM-PowerShell-Library) PowerShell module signs in to OIDC-federated [workspaces](#g-workspace) exactly like SAML ones. This post shows how to configure an OIDC [SSO](#g-sso) connection with Microsoft Entra ID, Okta, and Ping Identity.
+
+> 💡 New to some of the terms used in this post? Underlined terms show a short definition when you point to them, and all of them are listed in the [Glossary](#glossary) at the end of this post.
 
 # Introduction
 
-OIDC is an identity layer built on OAuth 2.0. Instead of exchanging SAML metadata and signing certificates, you register an application in your identity provider and give HPE GreenLake its **client ID** and **client secret**. HPE GreenLake then discovers the identity provider endpoints automatically from its **discovery URL**.
+OIDC is an identity layer built on [OAuth 2.0](#g-oauth). Instead of exchanging SAML metadata and signing certificates, you register an application in your identity provider and give HPE GreenLake its **[client ID](#g-client-id)** and **[client secret](#g-client-secret)**. HPE GreenLake then discovers the identity provider endpoints automatically from its **[discovery URL](#g-discovery-url)**.
 
 This guide covers:
 - What changes compared to SAML 2.0, and when OIDC is the right choice
@@ -33,8 +35,8 @@ This guide covers:
   - Microsoft Entra ID
   - Okta
   - Ping Identity
-- Granting users access to HPE GreenLake with local role assignments
-- Testing the sign-in from a browser and with HPECOMCmdlets
+- Granting users access to HPE GreenLake with [local role assignments](#g-local-roles)
+- Testing the sign-in from a browser and with [HPECOMCmdlets](#g-hpecomcmdlets)
 - Troubleshooting tips
 
 **Time Required:** 30-45 minutes per identity provider  
@@ -42,7 +44,7 @@ This guide covers:
 
 # OIDC vs. SAML 2.0 in HPE GreenLake
 
-Both protocols provide the same federated authentication: HPE GreenLake trusts your identity provider to verify who the user is, and never stores their password. Domain claiming, authentication policies, recovery users, and the passwordless and MFA setup for HPECOMCmdlets work the same way. The differences are:
+Both protocols provide the same [federated authentication](#g-federated): HPE GreenLake trusts your identity provider to verify who the user is, and never stores their password. Domain claiming, authentication policies, recovery users, and the [passwordless](#g-passwordless) and [MFA](#g-mfa) setup for HPECOMCmdlets work the same way. The differences are:
 
 <div class="table-wrapper" markdown="block">
 
@@ -55,7 +57,7 @@ Both protocols provide the same federated authentication: HPE GreenLake trusts y
 {: .col1-20}
 </div>
 
-> ⚠️ **Important**: An OIDC connection only supports **local role assignments**. Your identity provider authenticates users, but their workspace access and roles are defined in HPE GreenLake (manually, by script, or with SCIM). If you need your identity provider to drive roles through `hpe_ccs_attribute`, use SAML 2.0 instead.
+> ⚠️ **Important**: An OIDC connection only supports **local role assignments**. Your identity provider authenticates users, but their workspace access and roles are defined in HPE GreenLake (manually, by script, or with [SCIM](#g-scim)). If you need your identity provider to drive roles through `hpe_ccs_attribute`, use SAML 2.0 instead.
 
 [↑ Back to Top](#)
 
@@ -74,7 +76,7 @@ Both protocols provide the same federated authentication: HPE GreenLake trusts y
 **Optional (for HPECOMCmdlets):**
 - PowerShell 7+
 - HPECOMCmdlets module **v1.0.27 or later**
-- A mobile device with an authenticator app (Microsoft Authenticator, Okta Verify, or PingID) for passwordless sign-in or MFA (push notification or TOTP code)
+- A mobile device with an authenticator app (Microsoft Authenticator, Okta Verify, or PingID) for passwordless sign-in or MFA (push notification or [TOTP](#g-totp) code)
 
 [↑ Back to Top](#)
 
@@ -84,7 +86,7 @@ For every identity provider, the configuration alternates between HPE GreenLake 
 
 1. **HPE GreenLake**: start the **Create SSO connection** wizard, select OIDC, and enter the identity provider **discovery URL**. The wizard then displays the **GreenLake redirect URL**.
 2. **Identity provider**: create an OIDC web application with that redirect URL, and copy its **client ID** and **client secret**.
-3. **HPE GreenLake**: enter the client ID and secret, finish the wizard, and create an **authentication policy** that links your verified domain to the new connection.
+3. **HPE GreenLake**: enter the client ID and secret, finish the wizard, and create an **[authentication policy](#g-auth-policy)** that links your verified domain to the new connection.
 4. **HPE GreenLake**: add the users and assign their roles (local role assignments).
 
 Keep the wizard open in one browser tab and the identity provider console in another.
@@ -95,7 +97,7 @@ Keep the wizard open in one browser tab and the identity provider console in ano
 
 Microsoft Entra ID (formerly Azure Active Directory) is Microsoft's cloud identity and access management service. In this part, you register HPE GreenLake as an OIDC web application in Entra ID, restrict it to a security group, and connect it to HPE GreenLake with its client ID and secret.
 
-> **Before you begin**: Your domain must be claimed and verified in HPE GreenLake. If you have not done it yet, follow [Claim and verify a domain]({{ site.baseurl }}/Configuring-SAML-SSO-with-HPE-GreenLake-and-Passwordless-Authentication-for-HPECOMCmdlets/#1-claim-and-verify-a-domain) in the SAML guide. This step is identical for SAML and OIDC, and only needs to be done once per domain.
+> **Before you begin**: Your domain must be [claimed](#g-claimed-domain) and verified in HPE GreenLake. If you have not done it yet, follow [Claim and verify a domain]({{ site.baseurl }}/Configuring-SAML-SSO-with-HPE-GreenLake-and-Passwordless-Authentication-for-HPECOMCmdlets/#1-claim-and-verify-a-domain) in the SAML guide. This step is identical for SAML and OIDC, and only needs to be done once per domain.
 
 ## Step 1: Get the Entra ID discovery URL
 
@@ -137,7 +139,7 @@ Microsoft Entra ID (formerly Azure Active Directory) is Microsoft's cloud identi
 - Enter:
     - **Name**: for example, `HPE-GreenLake-OIDC`
     - **Supported account types**: **Single tenant only** (accounts in your organizational directory)
-    - **Redirect URI**: platform **Web**, and paste the GreenLake redirect URL copied in Step 2
+    - **[Redirect URI](#g-redirect-uri)**: platform **Web**, and paste the GreenLake redirect URL copied in Step 2
 
     [![]( {{ site.baseurl }}/assets/images/OIDC-SSO/OIDC-SSO-06.png)]( {{ site.baseurl }}/assets/images/OIDC-SSO/OIDC-SSO-06.png){:class="img-700"}{: data-lightbox="gallery"}{: .bordered-image-thin}
 
@@ -153,7 +155,7 @@ Microsoft Entra ID (formerly Azure Active Directory) is Microsoft's cloud identi
 
 ### 2. Create the client secret
 
-- In the app registration, open **Certificates & secrets** → **Client secrets** → **New client secret**.
+- In the [app registration](#g-app-registration), open **Certificates & secrets** → **Client secrets** → **New client secret**.
 - Enter a description (e.g., `GreenLake-OIDC`), choose an expiry consistent with your organization's policy, and click **Add**.
 
     [![]( {{ site.baseurl }}/assets/images/OIDC-SSO/OIDC-SSO-08.png)]( {{ site.baseurl }}/assets/images/OIDC-SSO/OIDC-SSO-08.png){:class="img-700"}{: data-lightbox="gallery"}{: .bordered-image-thin}
@@ -234,7 +236,7 @@ The authentication policy links your verified domain to the OIDC connection and 
 
     [![]( {{ site.baseurl }}/assets/images/OIDC-SSO/OIDC-SSO-20.png)]( {{ site.baseurl }}/assets/images/OIDC-SSO/OIDC-SSO-20.png){:class="img-700"}{: data-lightbox="gallery"}{: .bordered-image-thin}
 
-- Create a **recovery user**. This local account lets you sign in to HPE GreenLake if the SSO connection stops working (for example, after the client secret expires). Store its credentials securely.
+- Create a **[recovery user](#g-recovery-user)**. This local account lets you sign in to HPE GreenLake if the SSO connection stops working (for example, after the client secret expires). Store its credentials securely.
 
     [![]( {{ site.baseurl }}/assets/images/OIDC-SSO/OIDC-SSO-21.png)]( {{ site.baseurl }}/assets/images/OIDC-SSO/OIDC-SSO-21.png){:class="img-700"}{: data-lightbox="gallery"}{: .bordered-image-thin}
 
@@ -250,7 +252,7 @@ The authentication policy links your verified domain to the OIDC connection and 
 
 ## Step 6: Passwordless and MFA setup for HPECOMCmdlets
 
-The Entra ID authentication methods and Conditional Access policies for passwordless sign-in and MFA do not depend on the federation protocol. Follow [Step 4 of the SAML guide for Entra ID]({{ site.baseurl }}/Configuring-SAML-SSO-with-HPE-GreenLake-and-Passwordless-Authentication-for-HPECOMCmdlets/#step-4-entra-id-configuration-guide-for-hpecomcmdlets-sso-integration), and target the new **OIDC enterprise application** in your Conditional Access policies instead of the SAML one.
+The Entra ID authentication methods and [Conditional Access](#g-conditional-access) policies for passwordless sign-in and MFA do not depend on the federation protocol. Follow [Step 4 of the SAML guide for Entra ID]({{ site.baseurl }}/Configuring-SAML-SSO-with-HPE-GreenLake-and-Passwordless-Authentication-for-HPECOMCmdlets/#step-4-entra-id-configuration-guide-for-hpecomcmdlets-sso-integration), and target the new **OIDC enterprise application** in your Conditional Access policies instead of the SAML one.
 
 [↑ Back to Top](#)
 
@@ -479,7 +481,7 @@ With OIDC, your identity provider only **authenticates** users. To access a work
     [![]( {{ site.baseurl }}/assets/images/OIDC-SSO/OIDC-SSO-24.png)]( {{ site.baseurl }}/assets/images/OIDC-SSO/OIDC-SSO-24.png){:class="img-900"}{: data-lightbox="gallery"}{: .bordered-image-thin}
 
 - Open **IAM and administration** → **Users** → **Add user**:
-    - Select **New user** if the user is not yet in the organization directory, or **User from identity directory** if it already exists
+    - Select **New user** if the user is not yet in the [organization](#g-organization) directory, or **User from identity directory** if it already exists
     - Enter the full email address and add the user to the group
     - Click **Add user**
 
@@ -598,6 +600,37 @@ OIDC is the simplest way to federate HPE GreenLake with Microsoft Entra ID, Okta
 I hope you find this guide useful. 
 
 Drop a comment below with your setup wins!
+
+# Glossary
+
+| Term | Meaning |
+|---|---|
+| <span id="g-app-registration"></span>**App registration** | In Microsoft Entra ID, the object that defines an application, here HPE GreenLake, with its client ID, client secret and redirect URI. |
+| <span id="g-auth-policy"></span>**Authentication policy** | The HPE GreenLake setting that links a claimed domain to an SSO connection. |
+| <span id="g-claimed-domain"></span>**Claimed domain** | An email domain, such as `example.com`, whose ownership you prove to HPE GreenLake with a DNS TXT record. Only claimed domains can use SSO. |
+| <span id="g-client-id"></span>**Client ID** | The public identifier of the application you register in the identity provider. HPE GreenLake sends it with every sign-in request. |
+| <span id="g-client-secret"></span>**Client secret** | The password of the registered application, known only by the identity provider and HPE GreenLake. It usually expires and must be renewed. |
+| <span id="g-conditional-access"></span>**Conditional Access** | Microsoft Entra ID policies that decide when users need MFA or are blocked, based on conditions such as location, device or risk. |
+| <span id="g-discovery-url"></span>**Discovery URL** | The address of the identity provider's OIDC configuration document, ending in `/.well-known/openid-configuration`. HPE GreenLake reads the identity provider's endpoints and keys from it. |
+| <span id="g-federated"></span>**Federated authentication** | An arrangement in which HPE GreenLake trusts an identity provider to authenticate users, so it never stores their password. |
+| <span id="g-hpecomcmdlets"></span>**HPECOMCmdlets** | The PowerShell module for HPE GreenLake and Compute Ops Management. Its `Connect-HPEGL` cmdlet supports SAML and OIDC SSO. |
+| <span id="g-idp"></span>**Identity provider (IdP)** | The service that authenticates users and vouches for their identity to HPE GreenLake. In this post: Microsoft Entra ID, Okta or Ping Identity. |
+| <span id="g-local-roles"></span>**Local role assignment** | Workspace access and roles defined in HPE GreenLake itself, not sent by the identity provider. OIDC connections only support this mode. |
+| <span id="g-mfa"></span>**MFA** | Multi-factor authentication. A second proof of identity, such as a push notification or a one-time code, in addition to the password. |
+| <span id="g-oauth"></span>**OAuth 2.0** | The standard authorization framework that lets an application get access on behalf of a user. OIDC adds user identity on top of it. |
+| <span id="g-oidc"></span>**OIDC** | OpenID Connect. An SSO standard, built on OAuth 2.0, in which the identity provider sends the user's identity to HPE GreenLake as a signed JSON token, the ID token. |
+| <span id="g-organization"></span>**Organization** | In HPE GreenLake, a container above workspaces that centralizes users, groups and SSO settings for several workspaces. |
+| <span id="g-passwordless"></span>**Passwordless** | A sign-in that uses a push notification or a TOTP code instead of a password. HPECOMCmdlets needs one of these methods when it signs in through an identity provider. |
+| <span id="g-recovery-user"></span>**Recovery user** | A local HPE GreenLake account that can still sign in if SSO fails, so that you are never locked out of the workspace. |
+| <span id="g-redirect-uri"></span>**Redirect URI** | The HPE GreenLake address where the identity provider sends the user back after sign-in. It must be registered exactly in the identity provider's application. |
+| <span id="g-saml"></span>**SAML** | Security Assertion Markup Language. An older, XML-based SSO standard that HPE GreenLake also supports. It exchanges metadata and signing certificates instead of a client ID and secret. |
+| <span id="g-scim"></span>**SCIM** | System for Cross-domain Identity Management. A standard API that automatically creates, updates and removes users and groups in HPE GreenLake from the identity provider. |
+| <span id="g-sso"></span>**SSO** | Single sign-on. Users sign in once with their company account, at their identity provider, and get access to HPE GreenLake without a separate password. |
+| <span id="g-totp"></span>**TOTP** | Time-based One-Time Password. A six-digit code, generated by an authenticator app, that changes every 30 seconds. |
+| <span id="g-workspace"></span>**Workspace** | The HPE GreenLake container for your devices, users, subscriptions and services. An organization can group several workspaces. |
+{: .col1-25}
+
+[↑ Back to Top](#)
 
 # Additional Resources
 
