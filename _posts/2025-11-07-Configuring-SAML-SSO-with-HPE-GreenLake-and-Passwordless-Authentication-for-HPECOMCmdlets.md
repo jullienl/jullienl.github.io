@@ -23,10 +23,12 @@ maxheader: 3
 
 > Configuration steps verified with Okta, Microsoft Entra ID, and PingOne as of November 2025.
 
-> **SAML 2.0 or OIDC?** HPE GreenLake also supports **OpenID Connect (OIDC)** for SSO connections, and HPECOMCmdlets supports OIDC-federated workspaces since v1.0.27. This guide walks through SAML 2.0; see [SAML 2.0 or OIDC?](#saml-20-or-oidc) to decide which protocol fits your organization, and my [OIDC SSO guide]({{ site.baseurl }}/Configuring-OIDC-SSO-with-HPE-GreenLake-for-HPECOMCmdlets/) for the step-by-step OIDC configuration.
+> **[SAML](#g-saml) 2.0 or [OIDC](#g-oidc)?** HPE GreenLake also supports **OpenID Connect (OIDC)** for [SSO](#g-sso) connections, and [HPECOMCmdlets](#g-hpecomcmdlets) supports OIDC-federated [workspaces](#g-workspace) since v1.0.27. This guide walks through SAML 2.0; see [SAML 2.0 or OIDC?](#saml-20-or-oidc) to decide which protocol fits your [organization](#g-organization), and my [OIDC SSO guide]({{ site.baseurl }}/Configuring-OIDC-SSO-with-HPE-GreenLake-for-HPECOMCmdlets/) for the step-by-step OIDC configuration.
 
 
-In this comprehensive blog post, I will guide you through the process of configuring SAML Single Sign-On (SSO) authentication with [HPE GreenLake](https://www.hpe.com/us/en/greenlake.html) using the three most popular enterprise identity providers, and show you how to set up passwordless authentication for seamless integration with the [HPECOMCmdlets](https://github.com/jullienl/HPE-COM-PowerShell-Library) PowerShell module.
+In this comprehensive blog post, I will guide you through the process of configuring SAML Single Sign-On (SSO) authentication with [HPE GreenLake](https://www.hpe.com/us/en/greenlake.html) using the three most popular enterprise [identity providers](#g-idp), and show you how to set up [passwordless](#g-passwordless) authentication for seamless integration with the [HPECOMCmdlets](https://github.com/jullienl/HPE-COM-PowerShell-Library) PowerShell module.
+
+> 💡 New to some of the terms used in this post? Underlined terms show a short definition when you point to them, and all of them are listed in the [Glossary](#glossary) at the end of this post.
 
 # Introduction
 
@@ -53,9 +55,9 @@ This guide covers:
 
 # Why SAML SSO?
 
-SAML SSO is a form of **federated authentication** (also called federated identity): HPE GreenLake (the *service provider*) trusts an external *identity provider* — Entra ID, Okta, or Ping Identity — to verify who you are, so your organization's existing credentials work across systems without HPE GreenLake ever storing your password.
+SAML SSO is a form of **[federated authentication](#g-federated)** (also called federated identity): HPE GreenLake (the *[service provider](#g-sp)*) trusts an external *identity provider* — Entra ID, Okta, or Ping Identity — to verify who you are, so your organization's existing credentials work across systems without HPE GreenLake ever storing your password.
 
-> **Two concepts to keep distinct:** *authentication* (**AuthN** — proving who a user is) and *authorization* (**AuthZ** — deciding what that user can do). SAML SSO always handles AuthN through your identity provider; AuthZ can be handled either in HPE GreenLake or by the identity provider, as explained later in the [Authorization mode](#3-configure-an-authentication-policy) step.
+> **Two concepts to keep distinct:** *authentication* (**[AuthN](#g-authn-authz)** — proving who a user is) and *authorization* (**AuthZ** — deciding what that user can do). SAML SSO always handles AuthN through your identity provider; AuthZ can be handled either in HPE GreenLake or by the identity provider, as explained later in the [Authorization mode](#3-configure-an-authentication-policy) step.
 
 The motivation for implementing SAML SSO with HPE GreenLake is driven by several key factors:
 
@@ -83,7 +85,7 @@ HPE GreenLake supports two federation protocols for an SSO connection: **SAML 2.
 </div>
 
 **Which one should I choose?**
-- **OIDC** is simpler to set up: there is no SAML metadata to exchange and no signing certificate to rotate, which avoids the [certificate issues](#certificate-issues) that are a common cause of SAML outages.
+- **OIDC** is simpler to set up: there is no SAML [metadata](#g-metadata) to exchange and no signing certificate to rotate, which avoids the [certificate issues](#certificate-issues) that are a common cause of SAML outages.
 - **SAML 2.0** is the right choice when your security policy requires it, when your identity provider already federates with SAML, or when you want your identity provider to manage authorization with `hpe_ccs_attribute` (OIDC connections only support local role assignments). It is also the protocol covered step by step in this guide.
 
 > **HPECOMCmdlets detects the protocol automatically:** the same `Connect-HPEGL` call works whether a workspace uses SAML 2.0 or OIDC, so moving a workspace from one protocol to the other requires no script changes.
@@ -105,7 +107,7 @@ This guide focuses exclusively on **configuring SSO for organization users**—e
 **Configuration Requirements:**
 - **Domain Claiming**: Prove ownership by adding a DNS TXT record to your domain
 - **SSO Connection**: Configure SAML 2.0 (covered in this guide) or OIDC integration with your identity provider (Entra ID, Okta, or Ping Identity)
-- **Authentication Policy**: Link your claimed domain to the SSO connection
+- **[Authentication Policy](#g-auth-policy)**: Link your [claimed domain](#g-claimed-domain) to the SSO connection
 
 **Use Case Example**: Your employees with email addresses like `john@acme.com` and `sarah@acme.com` authenticate through your organization's IdP (Identity Provider) (Entra ID, Okta, or Ping Identity) to access your HPE GreenLake workspace.
 
@@ -161,7 +163,7 @@ While configuring SAML SSO with an identity provider is a crucial step, the auth
 {: .col1-20}
 </div>
 
-The HPECOMCmdlets module supports **two authentication modes** for SSO-enabled workspaces, whether they use SAML 2.0 or OIDC:  **passwordless authentication** (push notifications or TOTP from an authenticator app — no password) and, since v1.0.26, **password-based authentication** (your federated password, with an optional MFA step-up). Passwordless remains the recommended approach as it replaces traditional passwords with more secure and user-friendly alternatives, but password-based sign-in is available when your identity provider policy requires a password.
+The HPECOMCmdlets module supports **two authentication modes** for SSO-enabled workspaces, whether they use SAML 2.0 or OIDC:  **passwordless authentication** (push notifications or [TOTP](#g-totp) from an authenticator app — no password) and, since v1.0.26, **password-based authentication** (your federated password, with an optional [MFA](#g-mfa) step-up). Passwordless remains the recommended approach as it replaces traditional passwords with more secure and user-friendly alternatives, but password-based sign-in is available when your identity provider policy requires a password.
 
 [↑ Back to Top](#)
 
@@ -209,7 +211,7 @@ For successful PowerShell automation with HPECOMCmdlets, ensure that either **pu
 
 > **New in v1.0.26 — two authentication modes:** The HPECOMCmdlets module supports **both** passwordless and password-based SSO. Use `Connect-HPEGL -PasswordlessSSOEmail <email>` when your IdP account is configured for passwordless sign-in (push/TOTP, no password), or `Connect-HPEGL -Credential <email>` when your IdP policy requires a password (the password is submitted to the IdP and, if a second factor is required, a push or TOTP challenge fires automatically). The two modes are mutually exclusive per account: `-PasswordlessSSOEmail` against a password-protected account returns a clear error — it never prompts interactively, so automation scripts do not hang — and `-Credential` against a passwordless-only account ignores the password and proceeds with push/TOTP. This guide focuses on configuring passwordless sign-in; for password-based sign-in, a standard password + MFA policy in your IdP is sufficient (the password-disabling policy steps below are not required).
 
-> **Note on TOTP with Microsoft Entra ID:** TOTP codes are accepted **only in the password-based flow** (`-Credential`, as a step-up second factor). Entra ID's **passwordless** flow (`-PasswordlessSSOEmail`) uses Microsoft Authenticator push with mandatory number matching only — TOTP is not available there. Okta and PingIdentity support TOTP in both flows.
+> **Note on TOTP with Microsoft Entra ID:** TOTP codes are accepted **only in the password-based flow** (`-Credential`, as a step-up second factor). Entra ID's **passwordless** flow (`-PasswordlessSSOEmail`) uses Microsoft Authenticator push with mandatory [number matching](#g-number-matching) only — TOTP is not available there. Okta and PingIdentity support TOTP in both flows.
 
 > **Configuration Guidance**: Step 4 in each identity provider section of this guide covers the detailed verification and configuration of these supported passwordless authentication methods. These identity provider policies do not depend on the federation protocol, so they apply unchanged to OIDC SSO connections.
 
@@ -221,8 +223,8 @@ For successful PowerShell automation with HPECOMCmdlets, ensure that either **pu
 Microsoft Entra ID (formerly Azure Active Directory) is Microsoft's cloud-based identity and access management service that helps organizations manage user identities and secure access to applications. As one of the most widely adopted enterprise identity platforms, Entra ID provides robust SAML 2.0 support for single sign-on integration with thousands of SaaS applications, including HPE GreenLake.
 
 Key capabilities relevant to HPE GreenLake integration include:
-- **Enterprise application gallery**: Pre-configured and custom SAML application templates
-- **Conditional Access policies**: Granular control over authentication requirements and security policies
+- **[Enterprise application](#g-enterprise-app) gallery**: Pre-configured and custom SAML application templates
+- **[Conditional Access](#g-conditional-access) policies**: Granular control over authentication requirements and security policies
 - **Multi-factor authentication**: Support for various authentication methods including passwordless options
 - **Group-based access control**: Simplified user management through security groups
 
@@ -235,8 +237,8 @@ For experienced administrators familiar with Entra ID and SAML configuration, he
 **Entra ID Configuration:**
 - ☐ Create security group: `HPE GreenLake`
 - ☐ Create enterprise application (non-gallery)
-- ☐ Configure SAML: Entity ID, ACS URL, RelayState
-- ☐ Configure claims: NameId, FirstName, LastName, (optional) hpe_ccs_attribute
+- ☐ Configure SAML: [Entity ID](#g-entity-id), [ACS URL](#g-acs-url), [RelayState](#g-relaystate)
+- ☐ Configure claims: [NameId](#g-nameid), FirstName, LastName, (optional) [hpe_ccs_attribute](#g-hpe-ccs-attribute)
 - ☐ Copy Federation Metadata URL
 
 **HPE GreenLake Configuration:**
@@ -717,7 +719,7 @@ During this step you will choose an **Authorization mode**, which determines whe
 
             [![]( {{ site.baseurl }}/assets/images/SAML-SSO/SAML-SSO-31.png)]( {{ site.baseurl }}/assets/images/SAML-SSO/SAML-SSO-31.png){:class="img-700"}{: data-lightbox="gallery"}{: .bordered-image-thin}
 
-            This option enables dynamic role-based access control (RBAC) by leveraging the `hpe_ccs_attribute` from your SAML response. User permissions are assigned in real-time during each SSO session, ensuring that access to workspaces and roles is always up-to-date based on your identity provider's configuration.     
+            This option enables dynamic role-based access control (RBAC) by leveraging the `hpe_ccs_attribute` from your [SAML response](#g-saml-assertion). User permissions are assigned in real-time during each SSO session, ensuring that access to workspaces and roles is always up-to-date based on your identity provider's configuration.
 
     - **If you did not configure `hpe_ccs_attribute` in Step 1**:
         
@@ -761,7 +763,7 @@ During this step you will choose an **Authorization mode**, which determines whe
 
     [![]( {{ site.baseurl }}/assets/images/SAML-SSO/SAML-SSO-27d1.png)]( {{ site.baseurl }}/assets/images/SAML-SSO/SAML-SSO-27d1.png){:class="img-600"}{: data-lightbox="gallery"}{: .bordered-image-thin}
 
-    A recovery user account is strongly recommended when configuring SSO to prevent lockout in the event that the configuration does not work. This account provides emergency "break-glass" access when normal SSO authentication is unavailable.
+    A [recovery user](#g-recovery-user) account is strongly recommended when configuring SSO to prevent lockout in the event that the configuration does not work. This account provides emergency "break-glass" access when normal SSO authentication is unavailable.
     
     > **Configuration Details:**
     > - **Recovery account user name**: This username is auto-generated and cannot be changed. Copy this value (e.g., `ik6v84e081mkgbldmq35c4h1syn86wsv@recovery.auth.greenlake.hpe.com`) immediately and store it securely.
@@ -2749,6 +2751,40 @@ Whether you choose Entra ID, Okta, or Ping Identity as your identity provider, t
 I hope you find this guide useful. 
 
 Drop a comment below with your setup wins!
+
+# Glossary
+
+| Term | Meaning |
+|---|---|
+| <span id="g-acs-url"></span>**ACS URL** | Assertion Consumer Service URL. The HPE GreenLake address where the identity provider posts the SAML assertion after sign-in. |
+| <span id="g-auth-policy"></span>**Authentication policy** | The HPE GreenLake setting that links a claimed domain to an SSO connection, and defines whether authorization is handled in HPE GreenLake or by the identity provider. |
+| <span id="g-authn-authz"></span>**AuthN / AuthZ** | Authentication (AuthN) proves who a user is. Authorization (AuthZ) decides what that user is allowed to do. |
+| <span id="g-claimed-domain"></span>**Claimed domain** | An email domain, such as `example.com`, whose ownership you prove to HPE GreenLake with a DNS TXT record. Only claimed domains can use SSO. |
+| <span id="g-conditional-access"></span>**Conditional Access** | Microsoft Entra ID policies that decide when users need MFA or are blocked, based on conditions such as location, device or risk. |
+| <span id="g-enterprise-app"></span>**Enterprise application** | In Microsoft Entra ID, the object that represents an application, here HPE GreenLake, with its SSO settings and the users allowed to use it. |
+| <span id="g-entity-id"></span>**Entity ID** | The unique identifier of the service provider or identity provider in a SAML configuration. Both sides must use the same value. |
+| <span id="g-federated"></span>**Federated authentication** | An arrangement in which one system, the service provider, trusts another, the identity provider, to authenticate users. Also called federated identity. |
+| <span id="g-hpe-ccs-attribute"></span>**hpe_ccs_attribute** | The SAML attribute that tells HPE GreenLake which workspace, applications and roles a user gets, when authorization is handled by the identity provider. |
+| <span id="g-hpecomcmdlets"></span>**HPECOMCmdlets** | The PowerShell module for HPE GreenLake and Compute Ops Management. Its `Connect-HPEGL` cmdlet supports SAML and OIDC SSO. |
+| <span id="g-idp"></span>**Identity provider (IdP)** | The service that authenticates users and vouches for their identity to HPE GreenLake. In this post: Microsoft Entra ID, Okta or Ping Identity. |
+| <span id="g-metadata"></span>**Metadata** | An XML document that describes a SAML service provider or identity provider: its Entity ID, URLs and signing certificate. Importing it sets up the trust between both sides. |
+| <span id="g-mfa"></span>**MFA** | Multi-factor authentication. A second proof of identity, such as a push notification or a one-time code, in addition to the password. |
+| <span id="g-nameid"></span>**NameID** | The element of a SAML assertion that identifies the user. HPE GreenLake expects the user's email address in it. |
+| <span id="g-number-matching"></span>**Number matching** | A push notification protection: the user types in the authenticator app a number shown on the sign-in screen, which blocks accidental approvals. HPECOMCmdlets shows the number in the terminal. |
+| <span id="g-oidc"></span>**OIDC** | OpenID Connect. A modern SSO standard, based on OAuth 2.0, in which the identity provider sends the user's identity as a signed JSON token. HPE GreenLake supports it as an alternative to SAML. |
+| <span id="g-organization"></span>**Organization** | In HPE GreenLake, a container above workspaces that centralizes users, groups and SSO settings for several workspaces. |
+| <span id="g-passwordless"></span>**Passwordless** | A sign-in that uses a push notification or a TOTP code instead of a password. HPECOMCmdlets needs one of these methods when it signs in through an identity provider. |
+| <span id="g-recovery-user"></span>**Recovery user** | A local HPE GreenLake account that can still sign in if SSO fails, so that you are never locked out of the workspace. |
+| <span id="g-relaystate"></span>**RelayState** | A SAML parameter that carries the address the user should land on after sign-in. |
+| <span id="g-saml"></span>**SAML** | Security Assertion Markup Language. An XML-based SSO standard in which the identity provider sends signed assertions about the user to the service provider. |
+| <span id="g-saml-assertion"></span>**SAML assertion** | The signed XML message that the identity provider sends to HPE GreenLake after sign-in. It contains the user's identity and attributes. |
+| <span id="g-sp"></span>**Service provider (SP)** | The application that users sign in to, and that trusts the identity provider to authenticate them. In this post, HPE GreenLake is the service provider. |
+| <span id="g-sso"></span>**SSO** | Single sign-on. Users sign in once with their company account, at their identity provider, and get access to HPE GreenLake without a separate password. |
+| <span id="g-totp"></span>**TOTP** | Time-based One-Time Password. A six-digit code, generated by an authenticator app, that changes every 30 seconds. |
+| <span id="g-workspace"></span>**Workspace** | The HPE GreenLake container for your devices, users, subscriptions and services. An organization can group several workspaces. |
+{: .col1-25}
+
+[↑ Back to Top](#)
 
 # Additional Resources
 
