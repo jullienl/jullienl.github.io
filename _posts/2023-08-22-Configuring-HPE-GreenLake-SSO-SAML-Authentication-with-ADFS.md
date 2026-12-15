@@ -13,29 +13,31 @@ collapsible_expanded: true
 ---
 
 
-In this blog post, I will walk you through the steps required to configure Microsoft Active Directory Federation Services as a SAML identity provider (IdP) for [HPE GreenLake](https://www.hpe.com/us/en/greenlake.html) and [HPE Compute Ops Management](https://www.hpe.com/us/en/hpe-greenlake-compute-ops-management.html). 
+In this blog post, I will walk you through the steps required to configure Microsoft [Active Directory Federation Services](#g-adfs) as a [SAML](#g-saml) [identity provider](#g-idp) (IdP) for [HPE GreenLake](https://www.hpe.com/us/en/greenlake.html) and [HPE Compute Ops Management](https://www.hpe.com/us/en/hpe-greenlake-compute-ops-management.html).
 
-The motivation for using LDAP as a source for user/group information for HPE GreenLake is primarily driven by three factors:
+> 💡 New to some of the terms used in this post? Underlined terms show a short definition when you point to them, and all of them are listed in the [Glossary](#glossary) at the end of this post.
 
-- **Integration with existing Active Directory (AD) infrastructure**: The need for end customers to have their AD integrated with HPE GreenLake Identity & Access Management (IAM) creates a single source of truth for user/group information. Any changes made to user/group information in AD, such as adding or removing users from groups, or adding/removing users from organizations, are replicated to the HPE GreenLake IAM system through mechanisms like System for Cross-domain Identity Management (SCIM) provisioning.
+The motivation for using [LDAP](#g-ldap) as a source for user/group information for HPE GreenLake is primarily driven by three factors:
+
+- **Integration with existing [Active Directory](#g-active-directory) (AD) infrastructure**: The need for end customers to have their AD integrated with HPE GreenLake Identity & Access Management ([IAM](#g-iam)) creates a single source of truth for user/group information. Any changes made to user/group information in AD, such as adding or removing users from groups, or adding/removing users from organizations, are replicated to the HPE GreenLake IAM system through mechanisms like System for Cross-domain Identity Management ([SCIM](#g-scim)) provisioning.
 
 - **Simplification of synchronization processes**: By using LDAP as a source for user/group information, the need for manual processes to synchronize this information across different systems is greatly reduced. This streamlines the management of user/group data and eliminates potential inconsistencies that can arise from manual synchronization.
 
-- **Convenience for end users and improved security**: With the spread of cloud-hosted Saas applications, users have to memorize a long list of passwords, which can lead to compromise, lost productivity and security breaches, as users will end up using easy-to-remember passwords. By having a single set of LDAP credentials, end users can access multiple systems seamlessly. This eliminates the need to remember and manage different sets of credentials for different systems, thereby improving user convenience, productivity and security.
+- **Convenience for end users and improved security**: With the spread of cloud-hosted [Saas](#g-saas) applications, users have to memorize a long list of passwords, which can lead to compromise, lost productivity and security breaches, as users will end up using easy-to-remember passwords. By having a single set of LDAP credentials, end users can access multiple systems seamlessly. This eliminates the need to remember and manage different sets of credentials for different systems, thereby improving user convenience, productivity and security.
 
-[Active Directory Federation Services](https://learn.microsoft.com/en-us/windows-server/identity/) (ADFS), which is a feature of Windows servers, allows users to use their Active Directory (AD) credentials to authenticate themselves to trusted resources on external networks such as HPE GreenLake. In this setup, AD serves as the claim provider, issuing claims about user identities, while HPE GreenLake acts as the relying party, consuming these claims to grant access. This functionality is commonly referred to as a single sign-on (SSO) service.
+[Active Directory Federation Services](https://learn.microsoft.com/en-us/windows-server/identity/) (ADFS), which is a feature of Windows servers, allows users to use their Active Directory (AD) credentials to authenticate themselves to trusted resources on external networks such as HPE GreenLake. In this setup, AD serves as the [claim](#g-claim) provider, issuing claims about user identities, while HPE GreenLake acts as the [relying party](#g-relying-party), consuming these claims to grant access. This functionality is commonly referred to as a [single sign-on](#g-sso) (SSO) service.
 
 [![]( {{ site.baseurl }}/assets/images/AD-ADFS/AD-ADFS-0a.png)]( {{ site.baseurl }}/assets/images/AD-ADFS/AD-ADFS-0a.png){:class="img-700"}{: data-lightbox="gallery"}{: .bordered-image-thin}
 
 Unlike Azure AD, the Microsoft cloud-native IAM service, ADFS utilizes your existing local Active Directory instance for single sign-on (SSO) functionality. It operates similarly to other SSO services, but instead of relying on a third-party SSO tool, you leverage your own local Active Directory for authentication and authorization purposes.
 
-This integration enhances security and user convenience by leveraging existing AD credentials for seamless access to HPE GreenLake workspaces.
+This integration enhances security and user convenience by leveraging existing AD credentials for seamless access to HPE GreenLake [workspaces](#g-workspace).
 
 <a name="SAMLAuthenticationworkflow"></a>
 
 # SAML Authentication workflows
 
-The following diagrams describe the SAML authentication workflow used by HPE GreenLake when ADFS is used as the identity provider. Both Identity Provider (IdP) initiated and Service Provider (SP) initiated methods are supported by ADFS and HPE GreenLake.
+The following diagrams describe the SAML authentication workflow used by HPE GreenLake when ADFS is used as the identity provider. Both Identity Provider (IdP) initiated and [Service Provider](#g-sp) (SP) initiated methods are supported by ADFS and HPE GreenLake.
 
 ## Service Provider Initiated SSO
 
@@ -47,7 +49,7 @@ In a Service Provider initiated SSO workflow, the SSO request originates from th
 2. HPE GreenLake generates a SAML 2.0 AuthN request and redirects the user's browser to the ADFS sign-on page.
 3. When a user is not yet authenticated with ADFS, they will be prompted to authenticate. However, if the user is already authenticated with ADFS, they will not be required to authenticate again.
 4. ADFS authenticates the user against the Active Directory.
-5. Once the user is authenticated, a SAML response is generated by ADFS and posted back to HPE GreenLake via the user's browser.
+5. Once the user is authenticated, a [SAML response](#g-saml-assertion) is generated by ADFS and posted back to HPE GreenLake via the user's browser.
 6. HPE GreenLake verifies the SAML response.
 7. The authentication process completes, and the user is granted access to the HPE GreenLake resource(s).
 
@@ -62,8 +64,8 @@ In an Identity Provider initiated SSO workflow, the SSO request originates from 
 2. The user enters their Active Directory credentials.
 3. ADFS authenticates the user against the Active Directory.
 4. ADFS generates a SAML assertion which is sent to the selected HPE GreenLake application via the user's browser.
-5. HPE GreenLake accepts the request, establishes the identity of the user from the 'NameID' element of the SAML assertion, and discovers the user's effective roles in the 'hpe_ccs_attribute' element.
-6. The authentication process completes, and the user is granted access to the HPE GreenLake resource(s) encoded in the ADFS URL, also known as the RelayState.
+5. HPE GreenLake accepts the request, establishes the identity of the user from the '[NameID](#g-nameid)' element of the SAML assertion, and discovers the user's effective roles in the '[hpe_ccs_attribute](#g-hpe-ccs-attribute)' element.
+6. The authentication process completes, and the user is granted access to the HPE GreenLake resource(s) encoded in the ADFS URL, also known as the [RelayState](#g-relaystate).
 
 <a name="prerequisites"></a>
 
@@ -118,7 +120,7 @@ Here are the key components I’m using in my lab environment to support ADFS se
       - Verifying that the new and existing certificates in the ADFS server's personal trust store are identical.
       - If they are not identical, removing the existing certificate and importing the new one into the ADFS server's personal trust store.
       - Assigning full control permissions to the new certificate's private key for the ADFS service account.
-      - Updating the ADFS service communication, token-signing, and token-decrypting certificates with the new Let's Encrypt certificate.
+      - Updating the ADFS service communication, [token-signing](#g-token-signing), and token-decrypting certificates with the new Let's Encrypt certificate.
       - Restarting the ADFS service.
 
    - **Updating HPE GreenLake workspace SAML SSO details with the new ADFS certificate**:    
@@ -345,7 +347,7 @@ AD FS service should be running now, make sure the status is *online* in the Ser
 
 [![]( {{ site.baseurl }}/assets/images/AD-ADFS/AD-ADFS-25.png)]( {{ site.baseurl }}/assets/images/AD-ADFS/AD-ADFS-25.png){:class="img-700"}{:data-lightbox="gallery"}{: .bordered-image-thin}
 
-The last step is to download the ADFS server's federation metadata XML that will be imported later in the HPE GreenLake platform. You can use the following URL from the ADFS server:
+The last step is to download the ADFS server's [federation metadata](#g-federation-metadata) XML that will be imported later in the HPE GreenLake platform. You can use the following URL from the ADFS server:
 
 **https://localhost/federationmetadata/2007-06/federationmetadata.xml** 
 
@@ -478,7 +480,7 @@ SAML mapping attributes are used to map user information from the identity provi
 
 > The SAML idle session timeout can be changed to a different time. 60 minutes is the default time a user can be inactive before the session ends.
 
-In the next screen, you can create a recovery user. A recovery user is needed to access to the HPE GreenLake workspace in the event of SSO failure because once SSO is configured, all users belonging to this SSO domain will no longer be able to log in with their email and password. 
+In the next screen, you can create a [recovery user](#g-recovery-user). A recovery user is needed to access to the HPE GreenLake workspace in the event of SSO failure because once SSO is configured, all users belonging to this SSO domain will no longer be able to log in with their email and password.
 
 > The recovery user email is auto generated and you cannot change it. It uses the template sso_re_\<workspace_ID\>@\<domainName\>, e.g., sso_re_1234562ff0317711ec9bc096872580fd6d@yourdomain.com.
 
@@ -526,7 +528,7 @@ The SSO domain configuration in HPE GreenLake is now complete.
 
 - If you are using static local authorisation, you can skip this section. 
 
-- If you are using session-based authorisation, you can access the various SAML attribute values required in [step 10](#step10) to build the user’s roles and permissions using the *hpe_ccs_attribute* as part of the group membership claim rules in ADFS. Click the ellipsis of your SAML SSO configuration and select **View SAML Attribute** to display SAML attribute values:
+- If you are using session-based authorisation, you can access the various SAML attribute values required in [step 10](#step10) to build the user’s roles and permissions using the *hpe_ccs_attribute* as part of the group membership [claim rules](#g-claim-rule) in ADFS. Click the ellipsis of your SAML SSO configuration and select **View SAML Attribute** to display SAML attribute values:
  
    [![]( {{ site.baseurl }}/assets/images/AD-ADFS/AD-GLCP-11.png)]( {{ site.baseurl }}/assets/images/AD-ADFS/AD-GLCP-11.png){:class="img-700"}{:data-lightbox="gallery"}{: .bordered-image-thin}
 
@@ -997,5 +999,34 @@ The logs can provide valuable information about the errors that are occurring du
 > More ADFS troubleshooting information can be found [here](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/troubleshooting/ad-fs-tshoot-overview).
 
 This concludes this blog post. I hope you find it useful and should you have any feedback, please send me a [message](mailto:lio@hpe.com).
+
+[↑ Back to Top](#)
+
+# Glossary
+
+| Term | Meaning |
+|---|---|
+| <span id="g-active-directory"></span>**Active Directory** | Microsoft's on-premises directory service that stores users, groups and their credentials. AD for short. |
+| <span id="g-adfs"></span>**ADFS** | Active Directory Federation Services. A Windows Server role that acts as a SAML identity provider: it authenticates users against Active Directory and issues SAML assertions for applications such as HPE GreenLake. |
+| <span id="g-claim"></span>**Claim** | A piece of information about a user, such as an email address or a group membership, that the identity provider states in a SAML assertion. |
+| <span id="g-claim-rule"></span>**Claim rule** | An ADFS rule that selects or transforms user information from Active Directory into the claims sent to a relying party, such as the NameID and hpe_ccs_attribute. |
+| <span id="g-federation-metadata"></span>**Federation metadata** | An XML document that describes an identity provider or service provider: its URLs, identifiers and signing certificates. Importing it sets up the trust between both sides. |
+| <span id="g-hpe-ccs-attribute"></span>**hpe_ccs_attribute** | The SAML attribute that tells HPE GreenLake which workspace, applications and roles a user gets when signing in with SSO. |
+| <span id="g-iam"></span>**IAM** | Identity and Access Management. The policies and tools that control who can sign in and what they are allowed to do. |
+| <span id="g-idp"></span>**Identity provider (IdP)** | The system that authenticates users and vouches for their identity to other applications. In this post, ADFS is the identity provider. |
+| <span id="g-ldap"></span>**LDAP** | Lightweight Directory Access Protocol. The standard protocol to read user and group information from a directory such as Active Directory. |
+| <span id="g-nameid"></span>**NameID** | The element of a SAML assertion that identifies the user. HPE GreenLake expects the user's email address in it. |
+| <span id="g-recovery-user"></span>**Recovery user** | A local HPE GreenLake account that can still sign in if SSO fails, so that you are never locked out of the workspace. |
+| <span id="g-relaystate"></span>**RelayState** | A SAML parameter that carries the address the user should land on after sign-in. In IdP-initiated SSO, it tells HPE GreenLake which resource to open. |
+| <span id="g-relying-party"></span>**Relying party** | In ADFS, the application that trusts ADFS to authenticate its users. HPE GreenLake is the relying party in this post. It is the ADFS name for a service provider. |
+| <span id="g-saas"></span>**SaaS** | Software as a Service. Software hosted and operated by the provider, such as HPE GreenLake, that you use over the internet. |
+| <span id="g-saml"></span>**SAML** | Security Assertion Markup Language. An XML-based SSO standard in which the identity provider sends signed assertions about the user to the service provider. |
+| <span id="g-saml-assertion"></span>**SAML assertion** | The signed XML message that the identity provider sends to the service provider after sign-in. It contains the user's identity and claims. |
+| <span id="g-scim"></span>**SCIM** | System for Cross-domain Identity Management. A standard API that automatically creates, updates and removes users and groups in a cloud application from the company directory. |
+| <span id="g-sp"></span>**Service provider (SP)** | The application that users sign in to, and that trusts the identity provider to authenticate them. In this post, HPE GreenLake is the service provider. |
+| <span id="g-sso"></span>**SSO** | Single sign-on. Users sign in once with their company credentials and get access to several applications, such as HPE GreenLake, without a separate password. |
+| <span id="g-token-signing"></span>**Token-signing certificate** | The certificate that ADFS uses to sign its SAML assertions. HPE GreenLake checks this signature, so it must know the current certificate. |
+| <span id="g-workspace"></span>**Workspace** | The HPE GreenLake container for your devices, users, subscriptions and services. SSO is configured per workspace for a claimed domain. |
+{: .col1-25}
 
 [↑ Back to Top](#)
