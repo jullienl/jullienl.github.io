@@ -14,25 +14,27 @@ collapsible_expanded: true
 
 
 
-In the rapidly-evolving world of IT infrastructure management, achieving speed, efficiency, and reliability in server provisioning can make a significant difference. This is where cutting-edge tools like [HPE GreenLake for Compute Ops Management](https://www.hpe.com/us/en/hpe-greenlake-compute-ops-management.html) and [Ansible](https://www.ansible.com/) come into play. Together, they create a robust platform for managing your infrastructure seamlessly. In this blog post, I will introduce an exciting new GitHub project that exemplifies how to harness these tools for optimal bare metal provisioning.
+In the rapidly-evolving world of IT infrastructure management, achieving speed, efficiency, and reliability in server provisioning can make a significant difference. This is where cutting-edge tools like [HPE GreenLake for Compute Ops Management](https://www.hpe.com/us/en/hpe-greenlake-compute-ops-management.html) and [Ansible](https://www.ansible.com/) come into play. Together, they create a robust platform for managing your infrastructure seamlessly. In this blog post, I will introduce an exciting new GitHub project that exemplifies how to harness these tools for optimal [bare metal](#g-bare-metal) provisioning.
+
+> 💡 New to some of the terms used in this post? Underlined terms show a short definition when you point to them, and all of them are listed in the [Glossary](#glossary) at the end of this post.
 
 # Introducing a new GitHub project
-I am excited to share a [new project](https://github.com/jullienl/HPE-COM-baremetal). It is an open-source initiative hosted on GitHub that aims to enhance the integration between HPE GreenLake for Compute Ops Management and Ansible. This endeavor is focused on making it easier to configure, manage and provision bare metal servers at scale.
+I am excited to share a [new project](https://github.com/jullienl/HPE-COM-baremetal). It is an open-source initiative hosted on GitHub that aims to enhance the integration between HPE GreenLake for Compute Ops Management and [Ansible](#g-ansible). This endeavor is focused on making it easier to configure, manage and provision bare metal servers at scale.
 
-The initial aim of this project was to focus on server provisioning for the ESXi, RHEL and Windows Server platforms. However, it also aims to provide an overview of the various capabilities of the Compute Ops Management API. The project effectively demonstrates a wide range of API interactions, covering everything from initial installation (Day0 operations) through the early stages of active use (Day1) to ongoing maintenance (Day2) with automated firmware updates.
+The initial aim of this project was to focus on server provisioning for the [ESXi](#g-esxi), [RHEL](#g-rhel) and Windows Server platforms. However, it also aims to provide an overview of the various capabilities of the Compute Ops Management API. The project effectively demonstrates a wide range of API interactions, covering everything from initial installation ([Day0](#g-day012) operations) through the early stages of active use (Day1) to ongoing maintenance (Day2) with automated firmware updates.
 
 Main operations include:   
   
 * Collecting server information   
 * Identifying storage destinations for the operating system install   
-* Configuring server settings:  
+* Configuring [server settings](#g-server-settings):  
    * BIOS settings   
    * Storage configurations   
    * OS provisioning   
-* Creating tailor-made kickstart scripts and assembling ISOs   
+* Creating tailor-made [kickstart](#g-kickstart) scripts and assembling [ISOs](#g-iso)   
 * Starting and monitoring OS image installation   
-* Installing and monitoring HPE Agentless Management Service (AMS) and Smart Update Tool (SUT)  
-* Creating server groups with specific settings   
+* Installing and monitoring HPE Agentless Management Service ([AMS](#g-ams)) and Smart Update Tool ([SUT](#g-sut))  
+* Creating [server groups](#g-server-group) with specific settings   
 * Adding servers to temporary and permanent server groups   
 * Executing firmware updates   
 * Monitoring task execution
@@ -48,7 +50,7 @@ In this project, automating the provisioning of operating systems on bare metal 
 - **Automated provisioning**: Kickstart your server setups without tedious manual configuration.
 - **Centralized control**: Manage your entire fleet of servers from a single pane of glass.
 - **Scalable architecture**: Effortlessly scale your infrastructure to meet growing business demands.
-- **Pre-built playbooks**: Jumpstart your automation with curated collection, crafted for various deployment scenarios (Microsoft Windows Server, VMware ESXi and Red Hat Enterprise Linux).
+- **Pre-built [playbooks](#g-playbook)**: Jumpstart your automation with curated collection, crafted for various deployment scenarios (Microsoft Windows Server, VMware ESXi and Red Hat Enterprise Linux).
 - **Custom Ansible variables**: Enable you to define environment-specific parameters, ensuring that each server gets a configuration that fits its role in the infrastructure, ensuring that you have granular control over server provisioning.
 - **Comprehensive documentation**: Detailed guides, videos and examples help you customize the workflow to your specific requirements.
 
@@ -68,7 +70,7 @@ HPE GreenLake for Compute Ops Management provides the foundational management ca
 
 # Mastering parallel execution with Ansible
 
-A key attribute of Ansible that I looked for in this project is its impressive capability to execute tasks concurrently across multiple systems, thereby accelerating deployment processes. This feature is called "forks" in Ansible. Set to 5 by default, the forks value is adjustable based on available system resources (CPU and memory), signifying that Ansible can carry out playbook tasks in parallel across 5 hosts from the inventory list. This parallel execution is among Ansible's outstanding functionalities, enhancing the effectiveness of bare-metal provisioning substantially. Moreover, this approach ensures consistent configurations across all provisioned hosts.
+A key attribute of Ansible that I looked for in this project is its impressive capability to execute tasks concurrently across multiple systems, thereby accelerating deployment processes. This feature is called "[forks](#g-forks)" in Ansible. Set to 5 by default, the forks value is adjustable based on available system resources (CPU and memory), signifying that Ansible can carry out playbook tasks in parallel across 5 hosts from the [inventory](#g-inventory) list. This parallel execution is among Ansible's outstanding functionalities, enhancing the effectiveness of bare-metal provisioning substantially. Moreover, this approach ensures consistent configurations across all provisioned hosts.
 
 [↑ Back to Top](#)
 
@@ -104,7 +106,7 @@ ansible-playbook <provisioning_file>.yml -i <inventory_file> --ask-vault-pass --
 
 Where `<provisioning_file>` should be replaced with `ESXi_provisioning`, `RHEL_provisioning`, or `WIN_provisioning` depending on the target operating system. Similarly, replace `<inventory_file>` with the appropriate inventory filename such as `hosts_ESXi`, `hosts_RHEL`, or `hosts_WIN`.
 
-Upon running this command, Ansible will prompt you to enter the vault password and the sudo password to proceed with the provisioning process.
+Upon running this command, Ansible will prompt you to enter the [vault password](#g-ansible-vault) and the sudo password to proceed with the provisioning process.
 
 [↑ Back to Top](#)
 
@@ -136,5 +138,28 @@ Join me on my [GitHub repository](https://github.com/jullienl/HPE-COM-baremetal)
 Stay tuned as I continue to update and maintain this project, incorporating user [feedback](mailto:lio@hpe.com) and the latest advancements that HPE GreenLake will offer.
 
 Get started now and begin transforming your server deployment strategy today!
+
+[↑ Back to Top](#)
+
+# Glossary
+
+| Term | Meaning |
+|---|---|
+| <span id="g-ams"></span>**AMS** | HPE Agentless Management Service. A small OS service that sends operating system information, such as names and IP addresses, to the iLO. |
+| <span id="g-ansible"></span>**Ansible** | An open-source automation tool from Red Hat. It runs tasks on many systems at once from a control node, using playbooks written in YAML, without installing an agent on the targets. |
+| <span id="g-ansible-vault"></span>**Ansible Vault** | The Ansible feature that encrypts sensitive variables, such as passwords, so they can be stored safely. The vault password decrypts them when a playbook runs. |
+| <span id="g-bare-metal"></span>**Bare metal** | A physical server with no operating system or hypervisor installed yet. Bare metal provisioning installs the OS directly on the hardware. |
+| <span id="g-day012"></span>**Day 0 / Day 1 / Day 2** | The phases of a server's life: Day 0 is the initial installation, Day 1 the first configuration and start of use, and Day 2 the ongoing operations, such as firmware updates. |
+| <span id="g-esxi"></span>**ESXi** | VMware's hypervisor, installed directly on the server to run virtual machines. |
+| <span id="g-forks"></span>**Forks** | The number of hosts Ansible works on in parallel. The default is 5. |
+| <span id="g-inventory"></span>**Inventory** | The file that lists the hosts Ansible manages, with variables for each host or group of hosts. |
+| <span id="g-iso"></span>**ISO** | A disk image file of an installation DVD. The project builds a custom ISO, with the kickstart file inside, that the server boots from through the iLO. |
+| <span id="g-kickstart"></span>**Kickstart** | A file that answers all the questions of an OS installer automatically, so the OS installs without user input. Windows uses an equivalent called an unattend file. |
+| <span id="g-playbook"></span>**Playbook** | A YAML file that lists the tasks Ansible runs on a set of hosts, in order. |
+| <span id="g-rhel"></span>**RHEL** | Red Hat Enterprise Linux. A commercial Linux distribution widely used on servers. |
+| <span id="g-server-group"></span>**Server group** | A set of servers in Compute Ops Management that share the same server settings. Adding a server to a group applies its configuration. |
+| <span id="g-server-settings"></span>**Server settings** | Configuration definitions in Compute Ops Management, for BIOS, storage, OS or firmware, that a server group applies to its servers. |
+| <span id="g-sut"></span>**SUT** | HPE Smart Update Tool. An OS utility that works with Compute Ops Management to install drivers and software from an SPP during firmware updates. |
+{: .col1-25}
 
 [↑ Back to Top](#)
