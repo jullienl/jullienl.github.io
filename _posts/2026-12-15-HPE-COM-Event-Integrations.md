@@ -194,7 +194,7 @@ The evidence is kept small on purpose. Only unhealthy components are kept, with 
 
 ## The AI Gateway
 
-The Shim does not call an AI model itself. It sends the evidence to the **[AI Gateway](#g-ai-gateway)**, a separate open-source project I developped, [ai-gateway](https://github.com/jullienl/ai-gateway), that provides the `com-rca` [AI agent](#g-ai-agent) for [root cause analysis](#g-rca) of a COM incident:
+The Shim does not call an AI model itself. It sends the evidence to the **[AI Gateway](#g-ai-gateway)**, a separate open-source project I developed, [ai-gateway](https://github.com/jullienl/ai-gateway), that provides the `com-rca` [AI agent](#g-ai-agent) for [root cause analysis](#g-rca) of a COM incident:
 
 [![]( {{ site.baseurl }}/assets/images/COM-Event-Integrations/ai-gateway.png)]( {{ site.baseurl }}/assets/images/COM-Event-Integrations/ai-gateway.png){:class="img-800"}{: data-lightbox="gallery"}{: .bordered-image-thin}
 
