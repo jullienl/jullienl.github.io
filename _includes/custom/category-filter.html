@@ -9,7 +9,7 @@
 
 {%- if categories.size > 0 -%}
 <div class="category-chips" role="group" aria-label="Filter posts by category">
-  <a href="#latest-guides" class="category-chip active" data-category="all" aria-current="true">All guides <span class="chip-count">({{ include.posts.size }})</span></a>
+  <a href="#latest-guides" class="category-chip active" data-category="all" aria-current="true">All articles <span class="chip-count">({{ include.posts.size }})</span></a>
   {%- for category in categories | sort -%}
     {%- assign category_posts = include.posts | where: "categories", category | size -%}
     <a href="#{{ category | slugify }}" class="category-chip" data-category="{{ category | slugify }}">{{ category | escape }} <span class="chip-count">({{ category_posts }})</span></a>

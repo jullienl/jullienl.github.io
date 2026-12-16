@@ -12,11 +12,11 @@ layout: default
 
   {% if current_page == 1 %}
   <section class="home-hero" aria-labelledby="home-title">
-    <p class="home-eyebrow">HPE GREENLAKE &middot; AUTOMATION &middot; IDENTITY</p>
-    <h1 id="home-title">Practical automation for<br><span>HPE GreenLake.</span></h1>
-    <p>Hands-on guides for PowerShell, Compute Ops Management, identity, and infrastructure automation.</p>
+    <p class="home-eyebrow">AUTOMATION &middot; DEVOPS &middot; INFRASTRUCTURE AS CODE</p>
+    <h1 id="home-title">Automate everything<br><span>across your HPE infrastructure.</span></h1>
+    <p>Articles, tools and code for automation, DevOps and infrastructure as code with HPE GreenLake, Compute Ops Management, OneView, Synergy and iLO.</p>
     <div class="home-actions">
-      <a class="home-button home-button-primary" href="#latest-guides">Browse guides <span aria-hidden="true">&rarr;</span></a>
+      <a class="home-button home-button-primary" href="#latest-guides">Browse articles <span aria-hidden="true">&rarr;</span></a>
       <a class="home-button home-button-secondary" href="https://github.com/jullienl/HPE-COM-PowerShell-Library">Explore HPECOMCmdlets <span aria-hidden="true">&#x2197;&#xFE0E;</span></a>
     </div>
   </section>
@@ -24,7 +24,7 @@ layout: default
   {% if featured_post %}
   <section class="home-featured" aria-labelledby="featured-heading">
     <div class="home-section-heading">
-      <div><p class="home-eyebrow">START HERE</p><h2 id="featured-heading">Latest guide</h2></div>
+      <div><p class="home-eyebrow">START HERE</p><h2 id="featured-heading">Latest article</h2></div>
       <span class="home-heading-note">Fresh from the blog</span>
     </div>
     <ul class="home-featured-list">{% include custom/home-card.html post=featured_post featured=true %}</ul>
@@ -34,7 +34,7 @@ layout: default
 
   <section class="home-guides" id="latest-guides" aria-labelledby="guides-heading">
     <div class="home-section-heading">
-      <div><p class="home-eyebrow">EXPLORE THE BLOG</p><h2 id="guides-heading">All guides</h2></div>
+      <div><p class="home-eyebrow">EXPLORE THE BLOG</p><h2 id="guides-heading">All articles</h2></div>
       <span class="home-heading-note">Practical insights, step by step</span>
     </div>
 
@@ -60,7 +60,7 @@ layout: default
         {% include custom/home-card.html post=post %}
       {% endfor %}
     </ul>
-    <p class="home-empty" id="filter-empty" hidden>No guides found in this category.</p>
+    <p class="home-empty" id="filter-empty" hidden>No articles found in this category.</p>
     <p class="home-filter-status" id="filter-status" role="status" aria-live="polite"></p>
 
     {% if site.paginate %}

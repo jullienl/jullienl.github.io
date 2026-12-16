@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (pagination) pagination.hidden = !showAll;
     if (featured) featured.hidden = !showAll;
     if (empty) empty.hidden = showAll || count > 0;
-    if (status) status.textContent = showAll ? '' : count + (count === 1 ? ' guide found.' : ' guides found.');
+    if (status) status.textContent = showAll ? '' : count + (count === 1 ? ' article found.' : ' articles found.');
   }
 
   chips.forEach(chip => {
